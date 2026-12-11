@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANDUL AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101014;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  height: 100vh;
+}
+.sidebar {
+  width: 250px;
+  background: #17171c;
+  padding: 20px;
+  border-right: 1px solid #303038;
+}
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 35px;
+}
+.logo span { color: #a78bfa; }
+.newchat {
+  background: #292931;
+  border: 1px solid #44444d;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: white;
+  width: 100%;
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px;
+}
+h1 { margin-top: 15vh; font-size: 34px; }
+h1 span { color: #a78bfa; }
+.subtitle { color: #999; }
+#messages {
+  width: 100%;
+  max-width: 750px;
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 0;
+}
+.message {
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #222229;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.user { background: #343044; }
+.input-area {
+  width: 100%;
+  max-width: 750px;
+  display: flex;
+  gap: 10px;
+  background: #222229;
+  padding: 10px;
+  border: 1px solid #45454f;
+  border-radius: 15px;
+}
+input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 16px;
+  min-width: 0;
+}
+.send {
+  background: #8b5cf6;
+  border: none;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+@media(max-width:600px) {
+  .sidebar { width: 75px; padding: 10px; }
+  .logo { font-size: 12px; }
+  .newchat { font-size: 10px; }
+  .main { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">SANDUL <span>AI</span></div>
+  <button class="newchat" onclick="newChat()">+ New Chat</button>
+</aside>
+
+<main class="main">
+  <h1>Welcome to <span>SANDUL AI</span></h1>
+  <p class="subtitle">Your Smart AI Assistant</p>
+
+  <div id="messages"></div>
+
+  <form class="input-area" id="chatForm">
+    <input id="prompt" placeholder="Ask Sandul AI anything..." required>
+    <button class="send" type="submit">Send</button>
+  </form>
+</main>
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("prompt");
+const messages = document.getElementById("messages");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  return div;
+}
+
+function newChat() {
+  messages.innerHTML = "";
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const question = input.value.trim();
+  if (!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+  const reply = addMessage("Thinking...", "ai");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: question})
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Something went wrong");
+
+    reply.textContent = data.reply;
+  } catch (error) {
+    reply.textContent = "Error: " + error.message;
+  }
+});
+</script>
+</body>
+</html>
